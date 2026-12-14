@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Computer Time</title>
+
+<style>
+   
+/* =========================================
+   COMPUTER TIME - COMPLETE UI REDESIGN
+   Theme: Sunset Glassmorphism
+========================================= */
+
+/* ---------- GLOBAL ---------- */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background-color: #1e1e2f;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+
+    color: white;
+    font-family: Arial, sans-serif;
+
+    overflow-x: hidden;
+    transition: background 0.5s ease;
+}
+
+button,
+input,
+textarea,
+select {
+    font-family: inherit;
+}
+
+/* ---------- LOCATION ---------- */
+
+#location {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+
+    max-width: 45%;
+    padding: 12px 20px;
+
+    background: rgba(0,0,0,0.65);
+    color: white;
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 30px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    z-index: 100002;
+}
+
+/* ---------- BATTERY ---------- */
+
+#battery {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+
+    padding: 12px 20px;
+
+    background: rgba(0,0,0,0.65);
+    color: white;
+
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 30px;
+
+    font-size: 16px;
+    font-weight: bold;
+
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    z-index: 100002;
+}
+
+/* ---------- TIMEZONE ---------- */
+
+#timezone {
+    position: fixed;
+    top: 75px;
+    right: 20px;
+
+    padding: 10px 18px;
+
+    background: rgba(0,0,0,0.5);
+    color: white;
+
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: bold;
+
+    backdrop-filter: blur(10px);
+}
+
+/* ---------- COUNTRY SELECTOR ---------- */
+
+#country {
+    position: fixed;
+    top: 145px;
+    right: 20px;
+
+    width: 210px;
+    padding: 12px;
+
+    background: rgba(0,0,0,0.65);
+    color: white;
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+
+    font-size: 15px;
+    cursor: pointer;
+
+    backdrop-filter: blur(12px);
+
+    z-index: 100003;
+}
+
+#country option {
+    background: #29221d;
+    color: white;
+}
+
+/* =========================================
+   MAIN DIGITAL CLOCK
+========================================= */
+
+.flip-card {
+    width: 380px;
+    height: 220px;
+
+    perspective: 1000px;
+    cursor: pointer;
+
+    transition: transform 0.3s;
+    z-index: 1;
+}
+
+.flip-card-inner {
+    width: 100%;
+    height: 100%;
+
+    position: relative;
+
+    transition: transform 0.8s;
+    transform-style: preserve-3d;
+}
+
+.flip {
+    transform: rotateY(180deg);
+}
+
+.front,
+.back {
+    position: absolute;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+
+    border-radius: 22px;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.back {
+    transform: rotateY(180deg);
+}
+
+.clock {
+    text-align: center;
+    padding: 30px;
+
+    background: rgba(255,255,255,0.28);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255,255,255,0.4);
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 8px 32px rgba(0,0,0,0.2),
+        inset 0 0 15px rgba(255,255,255,0.1);
+
+    color: white;
+    transition: 0.3s;
+}
+
+.clock h1 {
+    font-size: 48px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 0;
+}
+
+.clock p {
+    font-size: 19px;
+    margin-top: 15px;
+}
+
+.flip-card:hover {
+    transform: scale(1.03);
+}
+
+.flip-card:hover .clock {
+    box-shadow: 0 10px 40px rgba(255,255,255,0.3);
+}
+
+/* =========================================
+   MAIN ANALOG CLOCK
+========================================= */
+
+#analogClock {
+    display: none;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.18);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 3px solid rgba(255,255,255,0.4);
+
+    box-shadow:
+        0 8px 32px rgba(0,0,0,0.3),
+        0 0 25px rgba(255,255,255,0.2),
+        inset 0 0 15px rgba(255,255,255,0.15);
+
+    transition: 0.3s;
+
+    animation: floatClock 4s ease-in-out infinite;
+
+    z-index: 1;
+}
+
+#analogClock:hover {
+    box-shadow: 0 10px 40px rgba(255,255,255,0.3);
+}
+
+@keyframes floatClock {
+    0% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-5px);
+    }
+
+    100% {
+        transform: translateY(0);
+    }
+}
+
+/* =========================================
+   STICKY NOTES
+========================================= */
+
+#noteBox {
+    position: fixed;
+
+    top: 36%;
+    left: 3%;
+
+    width: 305px;
+    height: 290px;
+
+    display: none;
+    flex-direction: column;
+
+    background: rgba(255,255,255,0.28);
+
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 18px;
+
+    overflow: hidden;
+
+    box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+
+    z-index: 100002;
+}
+
+#noteHeader {
+    background: rgba(255,255,255,0.22);
+
+    padding: 15px;
+
+    font-weight: bold;
+    color: white;
+
+    cursor: move;
+    user-select: none;
+
+    border-bottom: 1px solid rgba(255,255,255,0.25);
+}
+
+#noteText {
+    flex: 1;
+    width: 100%;
+
+    background: transparent;
+    color: white;
+
+    border: none;
+    outline: none;
+    resize: none;
+
+    padding: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+
+    box-sizing: border-box;
+}
+
+#noteText::placeholder {
+    color: rgba(255,255,255,0.75);
+}
+
+/* =========================================
+   DASHBOARD SETTINGS BUTTON
+========================================= */
+
+#settingsBtn {
+    position: fixed;
+
+    bottom: 25px;
+    right: 25px;
+
+    width: 75px;
+    height: 75px;
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+
+    background: rgba(0,0,0,0.7);
+    color: white;
+
+    font-size: 32px;
+
+    backdrop-filter: blur(15px);
+
+    cursor: pointer;
+
+    z-index: 1000100000000000000000000;
+
+    transition: 0.3s;
+}
+
+#settingsBtn:hover {
+    transform: rotate(90deg) scale(1.1);
+
+    background: rgba(255,255,255,0.2);
+
+    box-shadow: 0 0 25px rgba(255,255,255,0.2);
+}
+
+/* =========================================
+   SETTINGS PANEL
+========================================= */
+
+#settingsPanel {
+    position: fixed;
+
+    top: 195px;
+    right: 20px;
+
+    width: 350px;
+    max-height: calc(100vh - 280px);
+
+    padding: 22px;
+
+    background: rgba(35,22,12,0.78);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 20px;
+
+    overflow-y: auto;
+
+    display: none;
+
+    color: white;
+
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+
+    z-index: 10000200000000s;
+}
+
+#settingsPanel h2 {
+    font-size: 24px;
+    font-weight: bold;
+
+    margin: 0 0 20px;
+}
+
+.settings-section {
+    margin: 15px 0;
+}
+
+.settings-section h3 {
+    font-size: 18px;
+    font-weight: bold;
+
+    margin: 10px 0 14px;
+}
+
+.settings-section h4 {
+    font-size: 16px;
+    margin-top: 18px;
+}
+
+.settings-section label {
+    display: block;
+
+    margin: 10px 0;
+
+    font-size: 15px;
+
+    cursor: pointer;
+}
+
+.settings-section input[type="radio"],
+.settings-section input[type="checkbox"] {
+    accent-color: #2196f3;
+
+    cursor: pointer;
+}
+
+/* Settings Dividers */
+
+#settingsPanel hr {
+    border: none;
+
+    border-top: 1px solid rgba(255,255,255,0.35);
+
+    margin: 16px 0;
+}
+
+/* =========================================
+   CITY SEARCH
+========================================= */
+
+#citySearch {
+    width: 100%;
+
+    padding: 11px;
+
+    background: rgba(255,255,255,0.92);
+    color: #222;
+
+    border: none;
+    outline: none;
+
+    border-radius: 10px;
+
+    margin-bottom: 12px;
+
+    font-size: 14px;
+
+    box-sizing: border-box;
+}
+
+#citySearch:focus {
+    box-shadow: 0 0 0 2px rgba(33,150,243,0.7);
+}
+
+#citySearch::placeholder {
+    color: #777;
+}
+
+/* =========================================
+   CITY ACTION BUTTONS
+========================================= */
+
+.city-actions {
+    display: flex;
+
+    gap: 10px;
+
+    margin-bottom: 12px;
+}
+
+#selectAllBtn,
+#clearAllBtn {
+    flex: 1;
+
+    padding: 10px;
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.15);
+    color: white;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(10px);
+
+    transition: 0.25s;
+}
+
+#selectAllBtn:hover,
+#clearAllBtn:hover {
+    background: rgba(255,255,255,0.3);
+
+    transform: translateY(-2px);
+}
+
+/* =========================================
+   CITY LIST
+========================================= */
+
+#cityList {
+    max-height: 160px;
+
+    overflow-y: auto;
+
+    padding: 8px;
+
+    border-radius: 10px;
+
+    background: rgba(255,255,255,0.08);
+}
+
+.cityItem {
+    padding: 2px 0;
+}
+
+#cityList label {
+    display: block;
+
+    padding: 8px;
+
+    margin: 2px 0;
+
+    border-radius: 8px;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+#cityList label:hover {
+    background: rgba(255,255,255,0.15);
+}
+
+#cityList input {
+    accent-color: #2196f3;
+
+    cursor: pointer;
+}
+
+/* =========================================
+   NOTES BUTTON INSIDE SETTINGS
+========================================= */
+
+.notes-section {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+}
+
+.notes-section h3 {
+    margin: 0;
+
+    white-space: nowrap;
+}
+
+#noteBtn {
+    position: static;
+
+    width: auto;
+
+    padding: 11px 15px;
+
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 25px;
+
+    background: rgba(0,0,0,0.45);
+    color: white;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition: 0.3s;
+}
+
+#noteBtn:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* =========================================
+   SETTINGS SCROLLBAR
+========================================= */
+
+#settingsPanel::-webkit-scrollbar,
+#cityList::-webkit-scrollbar {
+    width: 7px;
+}
+
+#settingsPanel::-webkit-scrollbar-track,
+#cityList::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+
+    border-radius: 10px;
+}
+
+#settingsPanel::-webkit-scrollbar-thumb,
+#cityList::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.4);
+
+    border-radius: 10px;
+}
+
+#settingsPanel::-webkit-scrollbar-thumb:hover,
+#cityList::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.7);
+}
+
+/* =========================================
+   WORLD CLOCK CONTAINER
+========================================= */
+
+
+/* RESPONSIVE WORLD CLOCK GRID */
+
+#worldClockContainer {
+
+    position: fixed;
+
+    top: 15px;
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+
+    display: none;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+
+    grid-auto-rows: minmax(320px, auto);
+    grid-auto-flow: row;
+
+    justify-items: center;
+    align-items: stretch;
+    align-content: start;
+
+    gap: 24px;
+
+    padding: 20px;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    box-sizing: border-box;
+
+    z-index: 999;
+}
+
+
+#worldClockContainer::-webkit-scrollbar {
+    width: 8px;
+}
+
+#worldClockContainer::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.1);
+
+    border-radius: 10px;
+}
+
+#worldClockContainer::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.5);
+
+    border-radius: 10px;
+}
+
+/* =========================================
+   WORLD CLOCK CARDS
+========================================= */
+
+
+/* WORLD CLOCK INDIVIDUAL CARDS */
+
+.worldClock {
+
+    position: relative;
+
+    width: 100%;
+    max-width: 320px;
+    min-width: 0;
+
+    height: 100%;
+    min-height: 320px;
+
+    aspect-ratio: auto;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    padding: 16px;
+
+    margin: 0;
+
+    box-sizing: border-box;
+
+    border-radius: 20px;
+
+    background: rgba(10,10,20,0.72);
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    color: white;
+    text-align: center;
+
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.worldClock:hover {
+
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 15px 35px rgba(0,0,0,0.4),
+        0 0 15px rgba(255,255,255,0.12);
+
+}
+
+
+.worldClock h3 {
+    font-size: 19px;
+    margin: 12px 0;
+}
+
+.worldClock h2 {
+    font-size: 24px;
+    margin: 10px 0;
+}
+
+.worldClock p {
+    font-size: 15px;
+}
+
+/* Landmark Banner */
+
+.worldBanner {
+    width: 100%;
+    height: 100px;
+
+    border-radius: 12px;
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    overflow: hidden;
+}
+
+/* World Analog Clock */
+
+.worldAnalog {
+    max-width: 130px;
+
+    border-radius: 50%;
+
+    background: rgba(255,255,255,0.08);
+}
+
+/* Time Period */
+
+.timePeriod {
+    display: inline-block;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    margin-top: 8px;
+
+    padding: 7px 15px;
+
+    border-radius: 20px;
+
+    background: rgba(255,255,255,0.15);
+
+    backdrop-filter: blur(8px);
+
+    transition: 0.3s;
+}
+
+/* =========================================
+   WORLD CARD ALTERNATE ELEMENTS
+========================================= */
+
+.worldCard {
+    text-align: center;
+
+    padding: 15px;
+
+    border-radius: 15px;
+
+    background: rgba(255,255,255,0.08);
+
+    transition: 0.3s;
+}
+
+.worldCard:hover {
+    transform: scale(1.05);
+}
+
+#worldClockGrid {
+    display: grid;
+
+    grid-template-columns: repeat(4,1fr);
+
+    gap: 20px;
+
+    margin-top: 20px;
+}
+
+/* =========================================
+   ANALOG CLOCK STARS
+========================================= */
+
+.star {
+    position: absolute;
+
+    font-size: 14px;
+
+    color: white;
+
+    text-shadow:
+        0 0 8px white,
+        0 0 18px cyan;
+
+    opacity: 0.6;
+
+    pointer-events: none;
+    user-select: none;
+
+    transition: all 0.4s ease;
+
+    z-index: 9999;
+}
+
+@keyframes twinkle {
+    0% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+
+    50% {
+        transform: scale(2.5);
+        opacity: 1;
+
+        text-shadow:
+            0 0 15px white,
+            0 0 30px cyan;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 0.4;
+    }
+}
+
+.twinkle {
+    animation: twinkle 0.6s ease;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN - TABLETS
+========================================= */
+
+@media (max-width: 900px) {
+
+    #settingsPanel {
+        width: 320px;
+        right: 15px;
+    }
+
+    #country {
+        right: 15px;
+    }
+
+    #noteBox {
+        width: 250px;
+        height: 250px;
+    }
+
+    .flip-card {
+        width: 320px;
+    }
+
+}
+
+/* =========================================
+   RESPONSIVE DESIGN - MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+    body {
+        overflow-x: hidden;
+    }
+
+    #location {
+        top: 12px;
+        left: 10px;
+
+        max-width: 58%;
+
+        padding: 9px 12px;
+
+        font-size: 12px;
+    }
+
+    #battery {
+        top: 65px;
+        right: 10px;
+
+        padding: 9px 12px;
+
+        font-size: 12px;
+    }
+
+    #country {
+        top: 115px;
+        right: 10px;
+
+        width: 165px;
+
+        padding: 9px;
+
+        font-size: 13px;
+    }
+
+    #settingsPanel {
+        top: 160px;
+        right: 10px;
+
+        width: min(340px, calc(100vw - 20px));
+
+        max-height: calc(100vh - 240px);
+
+        padding: 17px;
+    }
+
+    #settingsBtn {
+        width: 58px;
+        height: 58px;
+
+        bottom: 15px;
+        right: 15px;
+
+        font-size: 25px;
+    }
+
+    .flip-card {
+        width: min(330px, calc(100vw - 40px));
+        height: 190px;
+    }
+
+    .clock {
+        padding: 15px;
+    }
+
+    .clock h1 {
+        font-size: 32px;
+    }
+
+    .clock p {
+        font-size: 15px;
+    }
+
+    #analogClock {
+        width: 240px;
+        height: 240px;
+    }
+
+    #noteBox {
+        width: 240px;
+        height: 240px;
+
+        top: auto;
+        bottom: 90px;
+        left: 10px;
+    }
+
+    .worldClock {
+        width: 260px;
+    }
+
+    #worldClockContainer {
+        grid-template-columns: 1fr;
+        justify-items: center;
+
+        padding: 10px;
+    }
+
+    .notes-section {
+        flex-wrap: wrap;
+    }
+
+}
+
+/* =========================================
+   SMOOTH TRANSITIONS
+========================================= */
+
+button,
+input,
+select,
+.worldClock,
+.clock {
+    transition:
+        background 0.3s ease,
+        box-shadow 0.3s ease,
+        transform 0.3s ease;
+}
+
+/* ==========================================
+   CINEMATIC AURORA - VISUAL ENHANCEMENTS
+========================================== */
+
+/* 1. Ambient background lighting */
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 45%,
+            rgba(255, 196, 90, 0.13),
+            transparent 55%
+        ),
+        linear-gradient(
+            135deg,
+            rgba(10, 12, 25, 0.08),
+            transparent 60%
+        );
+
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* 2. Premium digital clock */
+
+.clock {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.32),
+        rgba(255,255,255,0.10)
+    );
+
+    border: 1px solid rgba(255,255,255,0.5);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.22),
+        inset 0 1px 1px rgba(255,255,255,0.6);
+
+    transition: all 0.4s ease;
+}
+
+.clock::before {
+    content: "";
+
+    position: absolute;
+    top: -80%;
+    left: -30%;
+
+    width: 160%;
+    height: 100%;
+
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(255,255,255,0.17),
+        transparent
+    );
+
+    transform: rotate(-15deg);
+    pointer-events: none;
+}
+
+.clock h1 {
+    text-shadow: 0 4px 18px rgba(0,0,0,0.15);
+}
+
+/* 3. Analog clock glow */
+
+#analogClock {
+    box-shadow:
+        0 0 25px rgba(255,210,130,0.22),
+        0 15px 45px rgba(0,0,0,0.3),
+        inset 0 0 25px rgba(255,255,255,0.15);
+}
+
+/* 4. Settings panel premium appearance */
+
+#settingsPanel {
+    background: linear-gradient(
+        145deg,
+        rgba(40,30,24,0.88),
+        rgba(18,18,25,0.86)
+    );
+
+    border: 1px solid rgba(255,220,170,0.22);
+
+    box-shadow:
+        0 20px 60px rgba(0,0,0,0.35),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.4) transparent;
+}
+
+#settingsPanel h2 {
+    letter-spacing: -0.5px;
+    text-shadow: 0 2px 12px rgba(255,255,255,0.12);
+}
+
+.settings-section h3 {
+    letter-spacing: 0.3px;
+}
+
+.settings-section label {
+    transition: all 0.25s ease;
+}
+
+.settings-section label:hover {
+    color: #ffd69a;
+    transform: translateX(4px);
+}
+
+/* 5. Settings button glow */
+
+#settingsBtn {
+    box-shadow:
+        0 8px 25px rgba(0,0,0,0.35),
+        inset 0 1px 1px rgba(255,255,255,0.15);
+}
+
+#settingsBtn:hover {
+    box-shadow:
+        0 0 25px rgba(255,205,140,0.35),
+        0 10px 30px rgba(0,0,0,0.3);
+}
+
+/* 6. Sticky notes enhancement */
+
+#noteBox {
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,0.36),
+        rgba(255,255,255,0.16)
+    );
+
+    border: 1px solid rgba(255,255,255,0.45);
+
+    box-shadow:
+        0 18px 45px rgba(0,0,0,0.25),
+        inset 0 1px 1px rgba(255,255,255,0.3);
+
+    transition: box-shadow 0.3s ease;
+}
+
+#noteBox:hover {
+    box-shadow: 0 20px 55px rgba(0,0,0,0.32);
+}
+
+#noteHeader {
+    letter-spacing: 0.3px;
+}
+
+/* 7. World clock premium cards */
+
+.worldClock {
+    position: relative;
+    overflow: hidden;
+
+    background: linear-gradient(
+        145deg,
+        rgba(35,35,45,0.78),
+        rgba(10,10,20,0.72)
+    );
+
+    border: 1px solid rgba(255,255,255,0.18);
+
+    box-shadow:
+        0 12px 35px rgba(0,0,0,0.25),
+        inset 0 1px 0 rgba(255,255,255,0.12);
+
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        border-color 0.35s ease;
+}
+
+.worldClock:hover {
+    transform: translateY(-8px) scale(1.025);
+
+    border-color: rgba(255,210,150,0.5);
+
+    box-shadow:
+        0 20px 45px rgba(0,0,0,0.35),
+        0 0 20px rgba(255,200,130,0.12);
+}
+
+/* 8. Landmark image effects */
+
+.worldBanner {
+    position: relative;
+
+    border: 1px solid rgba(255,255,255,0.2);
+
+    box-shadow: 0 5px 18px rgba(0,0,0,0.25);
+
+    transition: background-size 0.4s ease;
+}
+
+/* 9. Time period badges */
+
+.timePeriod {
+    background: linear-gradient(
+        135deg,
+        rgba(255,205,140,0.22),
+        rgba(255,255,255,0.08)
+    );
+
+    border: 1px solid rgba(255,220,170,0.25);
+
+    color: #ffe5bd;
+
+    letter-spacing: 0.4px;
+}
+
+/* 10. Location and battery pills */
+
+#location,
+#battery {
+    border: 1px solid rgba(255,255,255,0.16);
+
+    box-shadow:
+        0 6px 20px rgba(0,0,0,0.2),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+
+    transition: background 0.3s ease;
+}
+
+/* 11. City selection effects */
+
+#cityList label:hover {
+    background: rgba(255,210,150,0.12);
+    color: #ffe1b5;
+}
+
+#citySearch {
+    background: rgba(255,255,255,0.95);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* 12. Floating star enhancement */
+
+.star {
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.8));
+}
+
+/* 13. Smooth scrollbar */
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.35) transparent;
+}
+
+/* 14. Selection styling */
+
+::selection {
+    background: rgba(255,190,110,0.45);
+    color: white;
+}
+
+/* 15. Respect reduced motion preferences */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* STICKY NOTE - FULL SPACE FIX */
+
+#noteBox {
+    display: none;
+    flex-direction: column;
+
+    width: 340px;
+    height: 330px;
+
+    overflow: hidden;
+}
+
+#noteHeader {
+    flex: 0 0 auto;
+    padding: 15px 18px;
+}
+
+#noteText {
+    display: block;
+
+    flex: 1 1 auto;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+
+    padding: 16px;
+
+    resize: none;
+    overflow-y: auto;
+
+    line-height: 1.6;
+    font-size: 15px;
+
+    background: transparent;
+    color: white;
+
+    border: none;
+    outline: none;
+}
+
+#noteText:focus {
+    background: rgba(255,255,255,0.04);
+}
+
+#noteText::-webkit-scrollbar {
+    width: 5px;
+}
+
+#noteText::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.4);
+    border-radius: 10px;
+}
+
+
+.worldClock .worldBanner {
+
+    width: 100%;
+    height: 115px;
+
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    background-size: cover;
+    background-position: center;
+
+    overflow: hidden;
+}
+
+.worldClock h3 {
+    margin: 8px 0;
+    font-size: 19px;
+}
+
+.worldClock h2 {
+    margin: 8px 0;
+    font-size: 25px;
+}
+
+.worldClock .worldAnalog {
+    width: 130px;
+    height: 130px;
+
+    max-width: 100%;
+
+    flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+
+    #worldClockContainer {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+        gap: 16px;
+    }
+
+    .worldClock {
+        width: 100%;
+        max-width: 360px;
+        min-height: 310px;
+    }
+
+    #noteBox {
+        width: min(300px, calc(100vw - 30px));
+        height: 280px;
+        left: 15px;
+    }
+
+}
+
+
+/* Stable flip-card geometry: both faces occupy the exact same rectangle. */
+.flip-card {
+    position: relative;
+    flex: 0 0 auto;
+    width: 380px;
+    height: 220px;
+    perspective: 1000px;
+    transform: none;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    transform-style: preserve-3d;
+    transition: transform 0.8s ease;
+}
+
+.flip-card-inner.flip {
+    transform: rotateY(180deg);
+}
+
+.flip-card .front,
+.flip-card .back {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.flip-card:hover {
+    transform: none;
+}
+
+@media (max-width: 600px) {
+    .flip-card {
+        width: min(330px, calc(100vw - 40px));
+        height: 190px;
+    }
+}
+
+
+
+/* =========================================
+   FAVORITES BAR + CITY STAR CONTROLS
+========================================= */
+#country { display: none !important; }
+#favoriteBar {
+    position: fixed; top: 145px; right: 20px; z-index: 100003;
+    width: min(310px, calc(100vw - 40px)); box-sizing: border-box;
+    padding: 12px 14px; border-radius: 16px;
+    color: #fff; background: rgba(20, 17, 18, .72);
+    border: 1px solid rgba(255,255,255,.18);
+    box-shadow: 0 10px 30px rgba(0,0,0,.22);
+    backdrop-filter: blur(16px);
+}
+.favoriteBarHeading { font-size: 13px; font-weight: 800; letter-spacing: .4px; margin-bottom: 9px; color: #ffe2a9; }
+#favoriteChips { display: flex; flex-wrap: wrap; gap: 7px; max-height: 112px; overflow-y: auto; }
+.favoriteChip { border: 1px solid rgba(255,255,255,.2); border-radius: 999px;
+    padding: 7px 11px; color: white; background: rgba(255,255,255,.12);
+    font-size: 12px; cursor: pointer; transition: .2s ease; }
+.favoriteChip:hover, .favoriteChip.active { background: rgba(255,195,112,.28); border-color: rgba(255,215,160,.7); }
+#favoriteHint { color: rgba(255,255,255,.65); font-size: 11px; }
+.cityItem { display:flex; align-items:center; gap:8px; justify-content:space-between; }
+#cityList .cityItem label { flex:1; min-width:0; margin:2px 0; }
+.favoriteToggle { flex:0 0 34px; width:34px; height:32px; border:1px solid transparent;
+    border-radius:9px; background:transparent; color:rgba(255,255,255,.55);
+    font-size:20px; line-height:1; cursor:pointer; transition:.2s ease; }
+.favoriteToggle:hover { background:rgba(255,210,150,.13); color:#ffd27f; }
+.favoriteToggle.is-favorite { color:#ffd166; text-shadow:0 0 10px rgba(255,209,102,.35); }
+@media (max-width:600px) {
+    #favoriteBar { top:115px; right:10px; width:min(260px, calc(100vw - 20px)); padding:10px 12px; }
+    #favoriteChips { max-height:86px; }
+}
+
+</style>
+<body>
+
+<!-- ==========================
+     Settings Button
+========================== -->
+
+<button id="settingsBtn">⚙️</button>
+
+<!-- ==========================
+     Country Selector
+========================== -->
+
+<!-- Favorites replace the old fixed six-city selector. The hidden select
+     remains as the timezone source used by the existing clock logic. -->
+<div id="favoriteBar" aria-label="Favorite clock cities">
+    <div class="favoriteBarHeading">★ Favorites</div>
+    <div id="favoriteChips"></div>
+    <div id="favoriteHint">Star a city in Settings to add it here.</div>
+</div>
+<select id="country" aria-hidden="true" tabindex="-1">
+    <option value="Asia/Kolkata">India</option>
+</select>
+
+<!-- ==========================
+     Settings Panel
+========================== -->
+
+
+<div id="settingsPanel">
+
+    <h2>Dashboard Settings</h2>
+
+    <!-- Clock Settings -->
+    <div class="settings-section">
+
+        <h3>Clock Settings</h3>
+
+        <label>
+            <input type="radio" name="clockType" value="digital" checked>
+            Digital
+        </label>
+
+        <label>
+            <input type="radio" name="clockType" value="analog">
+            Analog
+        </label>
+
+
+    </div>
+
+    <hr>
+
+    <!-- World Clock -->
+    <div class="settings-section">
+
+        <h3>World Clock</h3>
+
+        <label>
+            <input type="checkbox" id="worldClockToggle">
+            Enable World Clock
+        </label>
+
+
+    </div>
+
+    <hr>
+
+    <!-- Cities -->
+    <div class="settings-section">
+
+        <h3>Cities</h3>
+
+        <input
+            type="text"
+            id="citySearch"
+            placeholder="Search City">
+
+        <div class="city-actions">
+
+            <button id="selectAllBtn">
+                ✓ Select All
+            </button>
+
+            <button id="clearAllBtn">
+                ✕ Clear
+            </button>
+
+        </div>
+
+        <div id="cityList"></div>
+
+    </div>
+
+    <hr>
+
+    <!-- Notes -->
+    <div class="settings-section notes-section">
+
+        <h3>Notes</h3>
+
+        <button id="noteBtn">
+            Open Sticky Notes
+        </button>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     Sticky Note
+========================== -->
+
+<div id="noteBox">
+
+    <div id="noteHeader">
+
+        📝 Sticky Note
+
+    </div>
+
+    <textarea
+        id="noteText"
+        placeholder="Write here...">
+    </textarea>
+
+</div>
+
+<!-- ==========================
+     Battery
+========================== -->
+
+<p id="battery">
+
+    Loading...
+
+</p>
+
+<!-- ==========================
+     Main Dashboard
+========================== -->
+
+<div class="flip-card">
+
+    <div class="flip-card-inner">
+
+        <div class="clock front">
+
+            <h1 id="time">00:00:00</h1>
+
+            <p id="date"></p>
+
+        </div>
+
+        <div class="clock back">
+
+            <h1 id="greeting"></h1>
+
+            <p id="japanese"></p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ==========================
+     Location
+========================== -->
+
+<p id="location">
+
+    Getting location...
+
+</p>
+
+<!-- ==========================
+     Analog Clock
+========================== -->
+
+<canvas
+    id="analogClock"
+    width="280"
+    height="280">
+</canvas>
+
+<!-- ==========================
+     World Clock Container
+========================== -->
+
+<div id="worldClockContainer"></div>
+<script>
+function getTimePeriod(hours){
+
+    if(hours >= 5 && hours < 12){
+        return "🌅 Morning";
+    }
+    else if(hours >= 12 && hours < 17){
+        return "☀️ Afternoon";
+    }
+    else if(hours >= 17 && hours < 21){
+        return "🌆 Evening";
+    }
+    else{
+        return "🌙 Night";
+    }
+
+}
+const worldCities = [
+
+    // ================= Asia =================
+    { flag:"🇮🇳", name:"India", zone:"Asia/Kolkata", image:"tajmahal.jpg" },
+    { flag:"🇯🇵", name:"Tokyo", zone:"Asia/Tokyo", image:"tokyo_tower.jpg" },
+    { flag:"🇰🇷", name:"Seoul", zone:"Asia/Seoul", image:"Nseoultower.jpg" },
+    { flag:"🇨🇳", name:"Shanghai", zone:"Asia/Shanghai", image:"orientalpearltowershanghai.jpg" },
+    { flag:"🇭🇰", name:"Hong Kong", zone:"Asia/Hong_Kong", image:"Victoria_Harbour.jpg" },
+    { flag:"🇸🇬", name:"Singapore", zone:"Asia/Singapore", image:"mbs_singapore.jpg" },
+    { flag:"🇹🇭", name:"Bangkok", zone:"Asia/Bangkok", image:"Wat_Arun.jpg" },
+    { flag:"🇮🇩", name:"Jakarta", zone:"Asia/Jakarta", image:"gelorabungkarnostadium.jpg" },
+    { flag:"🇵🇭", name:"Manila", zone:"Asia/Manila", image:"RizalMonument.jpg" },
+    { flag:"🇦🇪", name:"Dubai", zone:"Asia/Dubai", image:"burj_khalifa.jpg" },
+    { flag:"🇸🇦", name:"Riyadh", zone:"Asia/Riyadh", image:"KingdomCentreTower.jpg" },
+    { flag:"🇳🇵", name:"Kathmandu", zone:"Asia/Kathmandu", image:"BoudhanathStupa.jpg" },
+
+    // ================= Europe =================
+    { flag:"🇬🇧", name:"London", zone:"Europe/London", image:"bigben_london.jpg" },
+    { flag:"🇫🇷", name:"Paris", zone:"Europe/Paris", image:"eiffeltower_paris.jpg" },
+    { flag:"🇩🇪", name:"Berlin", zone:"Europe/Berlin", image:"Brandenburg_Gate.jpg" },
+    { flag:"🇮🇹", name:"Rome", zone:"Europe/Rome", image:"The-Colosseum.jpg" },
+    { flag:"🇪🇸", name:"Madrid", zone:"Europe/Madrid", image:"PuertadeAlcalá.jpg" },
+    { flag:"🇳🇱", name:"Amsterdam", zone:"Europe/Amsterdam", image:"RijksmuseumorCanalHouses.jpg" },
+    { flag:"🇷🇺", name:"Moscow", zone:"Europe/Moscow", image:"st_basils_cathadral.jpg" },
+
+    // ================= North America =================
+    { flag:"🇺🇸", name:"New York", zone:"America/New_York", image:"StatueofLiberty.jpg" },
+    { flag:"🇺🇸", name:"Chicago", zone:"America/Chicago", image:"cloudgate.jpg" },
+    { flag:"🇺🇸", name:"Denver", zone:"America/Denver", image:"DenverUnionStation.jpg" },
+    { flag:"🇺🇸", name:"Los Angeles", zone:"America/Los_Angeles", image:"Hollywoodsign.jpg" },
+
+    { flag:"🇨🇦", name:"Toronto", zone:"America/Toronto", image:"CNTOWER.jpg" },
+    { flag:"🇨🇦", name:"Vancouver", zone:"America/Vancouver", image:"Canada_Place.jpg" },
+
+    // ================= Central & South America =================
+    { flag:"🇲🇽", name:"Mexico City", zone:"America/Mexico_City", image:"PalaciodeBellasArtes.jpg" },
+    { flag:"🇧🇷", name:"São Paulo", zone:"America/Sao_Paulo", image:"paulista.jpg" },
+    { flag:"🇦🇷", name:"Buenos Aires", zone:"America/Buenos_Aires", image:"Obelisk.jpg" },
+
+    // ================= Africa =================
+    { flag:"🇪🇬", name:"Cairo", zone:"Africa/Cairo", image:"PyramidsofGiza.jpg" },
+    { flag:"🇰🇪", name:"Nairobi", zone:"Africa/Nairobi", image:"Kenyatta_International_Convention_Centre.jpg" },
+    { flag:"🇿🇦", name:"Johannesburg", zone:"Africa/Johannesburg", image:"PonteCity.jpg" },
+
+    // ================= Oceania =================
+    { flag:"🇦🇺", name:"Sydney", zone:"Australia/Sydney", image:"sydney_operahouse.jpg" },
+    { flag:"🇦🇺", name:"Melbourne", zone:"Australia/Melbourne", image:"FlindersStreetStation.jpg" },
+    { flag:"🇦🇺", name:"Perth", zone:"Australia/Perth", image:"ElizabethQuay.jpg" },
+
+    { flag:"🇳🇿", name:"Auckland", zone:"Pacific/Auckland", image:"SkyTower.jpg" }
+
+];
+
+// ==========================
+// Time Format
+// ==========================
+
+let timeFormat = "auto";
+// ==========================
+// Get Time Format
+// ==========================
+function getHourFormat(zone){
+
+    if(timeFormat === "12"){
+        return true;
+    }
+
+    if(timeFormat === "24"){
+        return false;
+    }
+
+    // Automatic (Country)
+
+    const twelveHourCountries = [
+
+        "Asia/Kolkata",
+
+        "America/New_York",
+        "America/Chicago",
+        "America/Denver",
+        "America/Los_Angeles",
+        "America/Toronto",
+        "America/Vancouver",
+
+        "Australia/Sydney",
+        "Australia/Melbourne"
+
+    ];
+
+    return twelveHourCountries.includes(zone);
+
+}
+const FAVORITES_KEY = "computerTimeFavoriteCities";
+let favoriteZones = [];
+try {
+    favoriteZones = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+    if (!Array.isArray(favoriteZones)) favoriteZones = [];
+} catch (error) { favoriteZones = []; }
+if (favoriteZones.length === 0) favoriteZones = ["Asia/Kolkata"];
+
+function saveFavorites() {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(favoriteZones));
+}
+
+function setDefaultClock(zone) {
+    const country = document.getElementById("country");
+    const city = worldCities.find(item => item.zone === zone);
+    if (!city) return;
+    country.innerHTML = `<option value="${city.zone}">${city.name}</option>`;
+    country.value = zone;
+    updateClock();
+    renderFavoriteBar();
+}
+
+function renderFavoriteBar() {
+    const chips = document.getElementById("favoriteChips");
+    const hint = document.getElementById("favoriteHint");
+    if (!chips || !hint) return;
+    chips.innerHTML = "";
+    const validFavorites = favoriteZones.filter(zone => worldCities.some(city => city.zone === zone));
+    favoriteZones = [...new Set(validFavorites)];
+    const activeZone = document.getElementById("country").value;
+    favoriteZones.forEach(zone => {
+        const city = worldCities.find(item => item.zone === zone);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "favoriteChip" + (zone === activeZone ? " active" : "");
+        button.textContent = `${city.flag} ${city.name}`;
+        button.title = `Use ${city.name} as the main clock`;
+        button.addEventListener("click", () => setDefaultClock(zone));
+        chips.appendChild(button);
+    });
+    hint.style.display = favoriteZones.length ? "none" : "block";
+    saveFavorites();
+}
+
+function toggleFavorite(zone, button) {
+    if (favoriteZones.includes(zone)) {
+        favoriteZones = favoriteZones.filter(item => item !== zone);
+        button.classList.remove("is-favorite");
+        button.textContent = "☆";
+        button.title = "Add to Favorites";
+    } else {
+        favoriteZones.push(zone);
+        button.classList.add("is-favorite");
+        button.textContent = "★";
+        button.title = "Remove from Favorites";
+    }
+    saveFavorites();
+    renderFavoriteBar();
+}
+
+function updateClock(){
+
+    const zone = document.getElementById("country").value;
+
+const now = new Date();
+
+const use12Hour = getHourFormat(zone);
+
+const time = now.toLocaleTimeString("en-US", {
+    timeZone: zone,
+    hour12: use12Hour,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+});
+
+let parts = time.split(":");
+
+let hours = parts[0];
+let minutes = parts[1];
+let seconds = parts[2];
+    // Add leading zero
+    hours = String(hours).padStart(2,'0');
+    minutes = String(minutes).padStart(2,'0');
+    seconds = String(seconds).padStart(2,'0');
+
+    document.getElementById("time").innerHTML =
+        `${hours}:${minutes}:${seconds}`;
+    const countryDate = new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+    }).format(now);
+
+
+    document.getElementById("date").innerHTML = countryDate;
+    let hour = Number(new Intl.DateTimeFormat("en-US", {
+    timeZone: zone,
+    hour: "2-digit",
+    hour12: false}).format(now));
+
+    const clock = document.querySelector(".clock");
+
+    if(hour >= 6 && hour < 18){
+
+    // Change background only if World Clock is OFF
+    if(!document.getElementById("worldClockToggle").checked){
+        document.body.style.backgroundImage = "url('sunrise.jpeg')";
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+    }
+
+    clock.style.backgroundColor = "rgba(255,255,255,0.7)";
+    clock.style.color = "black";
+
+}
+else{
+
+    // Change background only if World Clock is OFF
+    if(!document.getElementById("worldClockToggle").checked){
+        document.body.style.backgroundImage = "url('night.jpg')";
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+    }
+
+    clock.style.backgroundColor = "rgba(0,0,0,0.6)";
+    clock.style.color = "white";
+
+}
+   let greeting = "";
+let japanese = "";
+
+if(zone === "Asia/Tokyo"){
+
+    if(hour >= 6 && hour < 12){
+        greeting = "☀️ Ohayou Gozaimasu";
+        japanese = "おはようございます";
+    }
+    else if(hour >= 12 && hour < 17){
+        greeting = "🌤️ Konnichiwa";
+        japanese = "こんにちは";
+    }
+    else{
+        greeting = "🌙 Konbanwa";
+        japanese = "こんばんは";
+    }
+
+}
+
+else if(zone === "Europe/Berlin"){
+
+    if(hour >= 6 && hour < 12){
+        greeting = "☀️ Guten Morgen";
+        japanese = "Good Morning";
+    }
+    else{
+        greeting = "🌙 Gute Nacht";
+        japanese = "Good Night";
+    }
+
+}
+
+else{
+
+    if(hour >= 6 && hour < 12){
+        greeting = "☀️ Good Morning";
+        japanese = "Have a nice day";
+    }
+    else if(hour >= 12 && hour < 17){
+        greeting = "🌤️ Good Afternoon";
+        japanese = "Have a nice afternoon";
+    }
+    else{
+        greeting = "🌙 Good Night";
+        japanese = "Sleep well";
+    }
+
+}
+
+document.getElementById("greeting").innerHTML = greeting;
+document.getElementById("japanese").innerHTML = japanese;
+}
+
+updateClock();
+async function batteryStatus(){
+
+    if(!navigator.getBattery){
+        document.getElementById("battery").innerHTML =
+        "Battery: Not Supported";
+        return;
+    }
+
+    const battery = await navigator.getBattery();
+
+function updateBattery(){
+
+    let percent = Math.round(battery.level * 100);
+
+    let charging;
+
+    if(battery.charging){
+        charging = "Charging";
+    }
+    else{
+        charging = "Not Charging";
+    }
+
+    document.getElementById("battery").innerHTML =
+    charging + " " + percent + "%";
+
+}
+
+    updateBattery();
+
+    battery.addEventListener("levelchange", updateBattery);
+    battery.addEventListener("chargingchange", updateBattery);
+}
+navigator.geolocation.getCurrentPosition(getPosition);
+
+function getPosition(position){
+
+    let latitude = position.coords.latitude;
+    let longitude = position.coords.longitude;
+
+    getAddress(latitude, longitude);
+
+}
+async function getAddress(lat, lon){
+
+    let url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+
+    let response = await fetch(url);
+    let data = await response.json();
+
+    document.getElementById("location").innerHTML =
+    `📍 ${data.address.city || data.address.town || data.address.village},
+     ${data.address.state},
+     ${data.address.country}`;
+
+}
+batteryStatus();
+const card = document.querySelector(".flip-card");
+const inner = document.querySelector(".flip-card-inner");
+
+card.onclick = function(){
+
+    inner.classList.toggle("flip");
+
+}
+const note = document.getElementById("noteBox");
+const header = document.getElementById("noteHeader");
+
+let dragging = false;
+let offsetX = 0;
+let offsetY = 0;
+
+header.addEventListener("mousedown", startDrag);
+document.addEventListener("mousemove", dragNote);
+document.addEventListener("mouseup", stopDrag);
+
+function startDrag(e){
+
+    dragging = true;
+
+    offsetX = e.clientX - note.offsetLeft;
+    offsetY = e.clientY - note.offsetTop;
+
+}
+
+function dragNote(e){
+
+    if(!dragging){
+        return;
+    }
+
+    note.style.left = (e.clientX - offsetX) + "px";
+    note.style.top = (e.clientY - offsetY) + "px";
+
+}
+
+function stopDrag(){
+
+    dragging = false;
+
+}
+
+function toggleNotes(){
+
+    if(note.style.display === "none"){
+        note.style.display = "flex";
+    }
+    else{
+        note.style.display = "none";
+    }
+
+}
+
+document.getElementById("noteBtn").addEventListener("click", toggleNotes);
+const noteText = document.getElementById("noteText");
+
+noteText.addEventListener("input", saveNote);
+
+function saveNote(){
+
+    localStorage.setItem("stickyNote", noteText.value);
+
+}
+function loadNote(){
+
+    let saved = localStorage.getItem("stickyNote");
+
+    if(saved){
+        noteText.value = saved;
+    }
+
+}
+loadNote();
+function toggleSettings(){
+
+    const panel = document.getElementById("settingsPanel");
+
+    if(panel.style.display === "block"){
+
+        panel.style.display = "none";
+
+    }
+    else{
+
+        panel.style.display = "block";
+
+    }
+
+}
+
+document.getElementById("settingsBtn").addEventListener("click", toggleSettings);
+
+// One clock setting controls the main clock and every world clock.
+let worldClockStyle = "digital";
+
+function changeClock() {
+    const selected = document.querySelector('input[name="clockType"]:checked');
+    if (!selected) return;
+
+    const type = selected.value;
+    const digital = document.querySelector(".flip-card");
+    const analog = document.getElementById("analogClock");
+
+    worldClockStyle = type;
+
+    if (type === "digital") {
+        digital.style.display = "block";
+        analog.style.display = "none";
+    } else {
+        digital.style.display = "none";
+        analog.style.display = "block";
+    }
+
+    // Rebuild world cards only when the world-clock view is enabled.
+    if (document.getElementById("worldClockToggle").checked) {
+        updateWorldClocks();
+    }
+}
+
+document.querySelectorAll('input[name="clockType"]').forEach(function (radio) {
+    radio.addEventListener("change", changeClock);
+});
+
+changeClock();
+
+function drawHand(ctx,pos,length,width,color="black"){
+
+    ctx.beginPath();
+
+    ctx.lineWidth=width;
+
+    ctx.lineCap="round";
+
+    ctx.strokeStyle=color;
+
+    ctx.moveTo(0,0);
+
+    ctx.rotate(pos);
+
+    ctx.lineTo(0,-length);
+
+    ctx.stroke();
+
+    ctx.rotate(-pos);
+
+}
+function drawClock(){
+
+    const canvas = document.getElementById("analogClock");
+    const ctx = canvas.getContext("2d");
+
+    const radius = canvas.width / 2;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.save();
+    ctx.translate(radius, radius);
+
+    const zone = document.getElementById("country").value;
+
+    const now = new Date();
+
+    const parts = new Intl.DateTimeFormat("en-GB",{
+
+        timeZone: zone,
+
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit",
+
+        hour12:false
+
+    }).formatToParts(now);
+
+    let hour = 0;
+    let minute = 0;
+    let second = 0;
+
+    parts.forEach(function(part){
+
+        if(part.type === "hour"){
+            hour = Number(part.value);
+        }
+
+        if(part.type === "minute"){
+            minute = Number(part.value);
+        }
+
+        if(part.type === "second"){
+            second = Number(part.value);
+        }
+
+    });
+
+    let isDay = hour >= 6 && hour < 18;
+
+    let handColor;
+    let numberColor;
+    let borderColor;
+    let secondHandColor;
+
+    if(isDay){
+
+        handColor = "#222";
+        numberColor = "#222";
+        borderColor = "rgba(0,0,0,0.35)";
+        secondHandColor = "#ff3b30";
+
+    }
+
+    else{
+
+        handColor = "#ffffff";
+        numberColor = "#ffffff";
+        borderColor = "rgba(255,255,255,0.45)";
+        secondHandColor = "#00e5ff";
+
+    }
+
+
+    ctx.beginPath();
+    ctx.arc(0,0,radius-8,0,2*Math.PI);
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = borderColor;
+    ctx.stroke();
+
+
+    ctx.font = "20px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = numberColor;
+
+    for(let num=1; num<=12; num++){
+
+        let ang = num * Math.PI / 6;
+
+        let x = Math.sin(ang) * (radius - 28);
+        let y = -Math.cos(ang) * (radius - 28);
+
+        ctx.fillText(num,x,y);
+
+    }
+
+    let hourAngle =
+        (hour % 12) * Math.PI / 6 +
+        minute * Math.PI / (6 * 60);
+
+    let minuteAngle =
+        minute * Math.PI / 30;
+
+    let secondAngle =
+        second * Math.PI / 30;
+
+    drawHand(ctx,hourAngle,radius*0.50,8,handColor);
+
+    drawHand(ctx,minuteAngle,radius*0.72,5,handColor);
+
+    drawHand(ctx,secondAngle,radius*0.82,2,secondHandColor);
+
+    if(!isDay){
+        checkStars(secondAngle);
+    }
+
+    // ==========================
+    // Center Dot
+    // ==========================
+
+    ctx.beginPath();
+    ctx.arc(0,0,6,0,2*Math.PI);
+    ctx.fillStyle = handColor;
+    ctx.fill();
+
+    ctx.restore();
+
+}
+let stars = [];
+
+function createStars(){
+
+    // Remove old stars
+    stars.forEach(function(star){
+        star.element.remove();
+    });
+
+    stars = [];
+
+    const canvas = document.getElementById("analogClock");
+
+    const size = canvas.width;
+
+    const rect = canvas.getBoundingClientRect();
+
+    const centerX = rect.left + size / 2;
+    const centerY = rect.top + size / 2;
+
+    const symbols = ["★","✦","✧","✨"];
+
+    
+    const baseAngles = [
+        Math.PI/4,
+        3*Math.PI/4,
+        5*Math.PI/4,
+        7*Math.PI/4
+    ];
+
+    for(let i=0;i<4;i++){
+
+        let star=document.createElement("div");
+
+        star.className="star";
+
+        star.innerHTML=symbols[Math.floor(Math.random()*symbols.length)];
+
+        star.style.fontSize=(12+Math.random()*6)+"px";
+
+        let angle=baseAngles[i]+(Math.random()-0.5)*0.5;
+
+        let distance=120+Math.random()*20;
+
+        let x=centerX+Math.cos(angle)*distance;
+        let y=centerY+Math.sin(angle)*distance;
+
+        star.style.position="fixed";
+        star.style.left=x+"px";
+        star.style.top=y+"px";
+        star.style.zIndex="99999";
+
+        document.body.appendChild(star);
+
+        stars.push({
+            element:star,
+            angle:angle,
+            active:false
+        });
+
+    }
+
+}
+createStars();
+function checkStars(secondAngle){
+
+    stars.forEach(function(star){
+
+        let diff = Math.abs(secondAngle - star.angle);
+
+        if(diff > Math.PI){
+            diff = 2*Math.PI - diff;
+        }
+
+        if(diff < 0.08 && !star.active){
+
+            star.active = true;
+
+            star.element.classList.add("twinkle");
+
+            setTimeout(function(){
+
+                star.element.classList.remove("twinkle");
+
+                star.active = false;
+
+            },600);
+
+        }
+
+    });
+
+}
+function updateWorldClocks(){
+    const container = document.getElementById("worldClockContainer");
+    container.innerHTML = "";
+
+    const cities = document.querySelectorAll(".cityCheck:checked");
+
+    cities.forEach(function(city){
+        const zone = city.value;
+        const name = city.parentElement.textContent.trim();
+        const now = new Date();
+        const use12Hour = getHourFormat(zone);
+
+        const time = now.toLocaleTimeString("en-US", {
+            timeZone: zone,
+            hour12: use12Hour,
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+        });
+
+        const hour = Number(new Intl.DateTimeFormat("en-US", {
+            timeZone: zone,
+            hour: "2-digit",
+            hour12: false
+        }).format(now));
+
+        const period = getTimePeriod(hour);
+        const banner = `
+            <div class="worldBanner" data-hour="${hour}" data-zone="${zone}"></div>
+        `;
+
+        if (worldClockStyle === "digital") {
+            container.insertAdjacentHTML("beforeend", `
+                <div class="worldClock">
+                    ${banner}
+                    <h3>${name}</h3>
+                    <h2 class="worldDigitalTime" data-zone="${zone}">${time}</h2>
+                    <p class="timePeriod" data-zone="${zone}">${period}</p>
+                </div>
+            `);
+        } else {
+            container.insertAdjacentHTML("beforeend", `
+                <div class="worldClock">
+                    ${banner}
+                    <h3>${name}</h3>
+                    <canvas class="worldAnalog" data-zone="${zone}" width="130" height="130"></canvas>
+                    <p class="analogTime" data-zone="${zone}">${time}</p>
+                    <p class="timePeriod" data-zone="${zone}">${period}</p>
+                </div>
+            `);
+        }
+    });
+
+    document.querySelectorAll(".worldAnalog").forEach(function(canvas){
+        drawWorldClock(canvas, canvas.dataset.zone);
+    });
+
+    updateWorldBanners();
+}
+
+setInterval(function(){
+
+    updateClock();
+    drawClock();
+
+    if(document.getElementById("worldClockToggle").checked){
+        updateWorldClockTimes();
+    }
+
+},1000);
+drawClock();
+document.getElementById("country").addEventListener("change", updateClock);
+document.querySelectorAll(".cityCheck").forEach(function(city){
+
+    city.addEventListener("change", updateWorldClocks);
+
+});
+// ==========================
+// World Clock Toggle
+// ==========================
+
+const worldToggle =
+document.getElementById("worldClockToggle");
+
+const worldContainer =
+document.getElementById("worldClockContainer");
+
+worldContainer.style.display = "none";
+
+document.querySelectorAll(".cityCheck").forEach(function(city){
+
+    city.addEventListener("change", updateWorldClocks);
+
+});
+
+worldToggle.addEventListener("change", function(){
+
+    const digital = document.querySelector(".flip-card");
+    const analog = document.getElementById("analogClock");
+
+    // Elements to hide/show
+    const location = document.getElementById("location");
+    const battery = document.getElementById("battery");
+    const timezone = document.getElementById("timezone");
+    const country = document.getElementById("country");
+
+    if(this.checked){
+
+        // Hide main dashboard
+        digital.style.display = "none";
+        analog.style.display = "none";
+
+        // Hide device information
+        location.style.display = "none";
+        battery.style.display = "none";
+        country.style.display = "none";
+        document.getElementById("favoriteBar").style.display = "none";
+
+        // Show world clocks
+        worldContainer.style.display = "grid";
+
+        // World background
+        document.body.style.backgroundImage = "url('earth.jpg')";
+        document.body.style.backgroundSize = "cover";
+        document.body.style.backgroundPosition = "center";
+
+        updateWorldClocks();
+
+    }
+    else{
+
+        // Hide world clocks
+        worldContainer.style.display = "none";
+
+        // Restore dashboard
+        location.style.display = "block";
+        battery.style.display = "block";
+        country.style.display = "none";
+        document.getElementById("favoriteBar").style.display = "block";
+
+        // Restore clock style
+        changeClock();
+
+        // Restore day/night background
+        updateClock();
+
+    }
+
+});
+function drawWorldClock(canvas, zone){
+
+    const ctx = canvas.getContext("2d");
+
+    const radius = canvas.width / 2;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.save();
+    ctx.translate(radius,radius);
+    // Get city time
+    const now = new Date();
+
+    const parts = new Intl.DateTimeFormat("en-GB",{
+
+        timeZone:zone,
+
+        hour:"2-digit",
+        minute:"2-digit",
+        second:"2-digit",
+
+        hour12:false
+
+    }).formatToParts(now);
+
+    let hour=0;
+    let minute=0;
+    let second=0;
+
+    parts.forEach(function(part){
+
+        if(part.type==="hour") hour=Number(part.value);
+
+        if(part.type==="minute") minute=Number(part.value);
+
+        if(part.type==="second") second=Number(part.value);
+
+    });
+
+   
+    ctx.beginPath();
+    ctx.arc(0,0,radius-5,0,2*Math.PI);
+
+    ctx.strokeStyle="white";
+    ctx.lineWidth=3;
+
+    ctx.stroke();
+
+
+    ctx.fillStyle="white";
+    ctx.font="11px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+
+    for(let num=1;num<=12;num++){
+
+        let ang=num*Math.PI/6;
+
+        let x=Math.sin(ang)*(radius-18);
+
+        let y=-Math.cos(ang)*(radius-18);
+
+        ctx.fillText(num,x,y);
+
+    }
+
+    // Angles
+
+    let hourAngle=
+    (hour%12)*Math.PI/6+
+    minute*Math.PI/(6*60);
+
+    let minuteAngle=
+    minute*Math.PI/30;
+
+    let secondAngle=
+    second*Math.PI/30;
+
+    drawHand(ctx,hourAngle,radius*0.45,5,"white");
+
+    drawHand(ctx,minuteAngle,radius*0.65,3,"white");
+
+    drawHand(ctx,secondAngle,radius*0.75,2,"red");
+
+    // Center Dot
+
+    ctx.beginPath();
+
+    ctx.arc(0,0,4,0,2*Math.PI);
+
+    ctx.fillStyle="white";
+
+    ctx.fill();
+
+    ctx.restore();
+
+
+}
+
+updateWorldClocks();
+
+// ==========================
+// Select All
+// ==========================
+
+document.getElementById("selectAllBtn").addEventListener("click", function(){
+
+    document.querySelectorAll(".cityCheck").forEach(function(city){
+
+        city.checked = true;
+
+    });
+
+    updateWorldClocks();
+
+});
+
+// ==========================
+// Clear All
+// ==========================
+
+document.getElementById("clearAllBtn").addEventListener("click", function(){
+
+    document.querySelectorAll(".cityCheck").forEach(function(city){
+
+        city.checked = false;
+
+    });
+
+    updateWorldClocks();
+
+});
+function updateWorldClockTimes(){
+
+    // Update analog clocks
+    document.querySelectorAll(".worldAnalog").forEach(function(canvas){
+
+        drawWorldClock(
+            canvas,
+            canvas.dataset.zone
+        );
+
+    });
+
+
+    // Update digital time
+    document.querySelectorAll(".worldClock .worldDigitalTime, .worldClock .analogTime").forEach(function(time){
+
+        const zone = time.dataset.zone;
+
+        const use12Hour = getHourFormat(zone);
+
+        const now = new Date();
+
+        time.innerHTML = now.toLocaleTimeString("en-US",{
+
+            timeZone: zone,
+
+            hour12: use12Hour,
+
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit"
+
+        });
+
+    });
+
+
+    // Update time period
+    document.querySelectorAll(".timePeriod").forEach(function(period){
+
+        const zone = period.dataset.zone;
+
+
+        const currentTime = new Date(
+            new Date().toLocaleString("en-US", {
+                timeZone: zone
+            })
+        );
+
+
+        const hours = currentTime.getHours();
+
+
+        if(hours >= 5 && hours < 12){
+
+            period.innerHTML = "🌅 Morning";
+
+        }
+        else if(hours >= 12 && hours < 17){
+
+            period.innerHTML = "☀️ Afternoon";
+
+        }
+        else if(hours >= 17 && hours < 21){
+
+            period.innerHTML = "🌆 Evening";
+
+        }
+        else{
+
+            period.innerHTML = "🌙 Night";
+
+        }
+
+    });
+
+}
+function updateWorldBanners(){
+
+    document.querySelectorAll(".worldBanner").forEach(function(banner){
+
+        const hour = Number(banner.dataset.hour);
+        const zone = banner.dataset.zone;
+
+        const city = worldCities.find(c => c.zone === zone);
+
+        // Use landmark image if available
+        if(city && city.image){
+
+            banner.style.backgroundImage = `url('${city.image}')`;
+            return;
+
+        }
+
+        // Otherwise use time-of-day image
+        if(hour >= 5 && hour < 12){
+
+            banner.style.backgroundImage = "url('morning.jpg')";
+
+        }
+        else if(hour >= 12 && hour < 17){
+
+            banner.style.backgroundImage = "url('afternoon.jpg')";
+
+        }
+        else if(hour >= 17 && hour < 19){
+
+            banner.style.backgroundImage = "url('evening.jpg')";
+
+        }
+        else{
+
+            banner.style.backgroundImage = "url('night.jpg')";
+
+        }
+
+    });
+
+}
+document.querySelectorAll(".worldAnalog").forEach(function(canvas){
+
+    drawWorldClock(
+        canvas,
+        canvas.dataset.zone
+    );
+
+});
+updateWorldBanners();
+// ==========================
+// Search Cities
+// ==========================
+
+function searchCities(){
+
+    const searchText = document.getElementById("citySearch")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const cityItems = document.querySelectorAll("#cityList .cityItem");
+
+    cityItems.forEach(function(item){
+        const cityName = item.querySelector("label").textContent.toLowerCase();
+        item.style.display = cityName.includes(searchText) ? "" : "none";
+    });
+
+}
+document
+    .getElementById("citySearch")
+    .addEventListener("input", searchCities);
+
+generateCityList();
+setDefaultClock(favoriteZones[0] || "Asia/Kolkata");
+
+document.querySelectorAll(".cityCheck").forEach(function(city){
+
+    city.addEventListener("change", updateWorldClocks);
+
+});
+// ==========================
+// Generate City List
+// ==========================
+
+// ==========================
+// Generate City List
+// ==========================
+
+function generateCityList(){
+    const cityList = document.getElementById("cityList");
+    cityList.innerHTML = "";
+
+    worldCities.forEach(function(city){
+        const item = document.createElement("div");
+        item.className = "cityItem";
+        const label = document.createElement("label");
+        label.innerHTML = `<input type="checkbox" class="cityCheck" value="${city.zone}"> ${city.flag} ${city.name}`;
+        const star = document.createElement("button");
+        star.type = "button";
+        star.className = "favoriteToggle" + (favoriteZones.includes(city.zone) ? " is-favorite" : "");
+        star.textContent = favoriteZones.includes(city.zone) ? "★" : "☆";
+        star.title = favoriteZones.includes(city.zone) ? "Remove from Favorites" : "Add to Favorites";
+        star.setAttribute("aria-label", star.title + ": " + city.name);
+        star.addEventListener("click", function(event){
+            event.preventDefault();
+            event.stopPropagation();
+            toggleFavorite(city.zone, star);
+        });
+        label.querySelector(".cityCheck").addEventListener("change", updateWorldClocks);
+        item.appendChild(label);
+        item.appendChild(star);
+        cityList.appendChild(item);
+    });
+    renderFavoriteBar();
+}
+
+
+</script>
+</body>
+
+</html>
