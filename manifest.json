@@ -8,5 +8,8 @@
   },
   "host_permissions": [
     "https://nominatim.openstreetmap.org/*"
+  ],
+  "permissions": [
+    "geolocation"
   ]
 }
