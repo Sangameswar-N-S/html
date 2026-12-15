@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Computer Time – World Clock Dashboard",
+  "version": "1.0.0",
+  "description": "A full-page world clock dashboard with digital and analog clocks, world cities, favorites, and sticky notes.",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "host_permissions": [
+    "https://nominatim.openstreetmap.org/*"
+  ]
+}
