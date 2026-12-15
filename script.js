@@ -325,7 +325,16 @@ function updateBattery(){
     battery.addEventListener("levelchange", updateBattery);
     battery.addEventListener("chargingchange", updateBattery);
 }
-navigator.geolocation.getCurrentPosition(getPosition);
+if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+        getPosition,
+        function () {
+            document.getElementById("location").textContent = "📍 Location permission not available";
+        }
+    );
+} else {
+    document.getElementById("location").textContent = "📍 Location not supported";
+}
 
 function getPosition(position){
 
@@ -337,15 +346,19 @@ function getPosition(position){
 }
 async function getAddress(lat, lon){
 
-    let url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+    try {
+        let url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`;
+        let response = await fetch(url);
+        if (!response.ok) throw new Error("Location lookup failed");
+        let data = await response.json();
+        let address = data.address || {};
+        let place = address.city || address.town || address.village || address.county || "Your location";
 
-    let response = await fetch(url);
-    let data = await response.json();
-
-    document.getElementById("location").innerHTML =
-    `📍 ${data.address.city || data.address.town || data.address.village},
-     ${data.address.state},
-     ${data.address.country}`;
+        document.getElementById("location").textContent =
+            `📍 ${place}, ${address.state || ""} ${address.country || ""}`.trim();
+    } catch (error) {
+        document.getElementById("location").textContent = "📍 Location details unavailable";
+    }
 
 }
 batteryStatus();
